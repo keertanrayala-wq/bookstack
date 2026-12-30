@@ -60,11 +60,11 @@ docker compose up --build -d
 
 The Compose setup stores the SQLite database in a persistent named volume. For a hosted multi-instance deployment, configure `DATABASE_URL` to a managed PostgreSQL database, set a strong `TOKEN_SECRET`, and configure the host to pass its `PORT` environment variable. The image listens on that port. The first staff user can be provisioned with `docker compose run --rm -e STAFF_EMAIL=library@vit.ac.in -e STAFF_PASSWORD='change-this-password' api python -m app.bootstrap_staff`.
 
-A Render Blueprint is provided in `render.yaml`. Open [Render Blueprint setup](https://dashboard.render.com/blueprint/new?repo=https%3A%2F%2Fgithub.com%2Fkeertanrayala-wq%2Fbookstack-vit-vellore-s-central-library), select the repository, review the web service and database, and apply the Blueprint. Render will assign a public `onrender.com` URL; the health check is `/health` and interactive API docs are at `/docs`.
+A Render Blueprint is provided in `render.yaml`. The live API is [https://bookstack-api-8cen.onrender.com](https://bookstack-api-8cen.onrender.com); health is available at [`/health`](https://bookstack-api-8cen.onrender.com/health) and interactive API docs are at [`/docs`](https://bookstack-api-8cen.onrender.com/docs).
 
 The Blueprint uses Render's free web and Postgres plans. Free web services can spin down when idle, and Render's free Postgres database expires 30 days after creation. Upgrade the database before that deadline to preserve data long term.
 
-The Render deployment has not been applied from this workspace because the connected Render service tools are not available in this session. The Blueprint is pushed and ready for application in Render.
+The deployed catalogue starts empty. Create a staff account from the Render service Shell by setting `STAFF_EMAIL` and `STAFF_PASSWORD` in the shell environment and running `python -m app.bootstrap_staff`; then remove those temporary values. Student registration is available through the public API.
 
 ## Tests
 
