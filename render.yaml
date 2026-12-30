@@ -8,15 +8,15 @@ services:
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: bookstack-db
-          property: connectionString
+        value: sqlite:///./bookstack.db
       - key: TOKEN_SECRET
         generateValue: true
       - key: LOAN_DAYS
         value: "14"
 
 databases:
+  # Retained as an unused free resource from the first deployment. The web
+  # service uses SQLite and does not depend on this database.
   - name: bookstack-db
     plan: free
     databaseName: bookstack

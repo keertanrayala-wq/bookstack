@@ -62,9 +62,9 @@ The Compose setup stores the SQLite database in a persistent named volume. For a
 
 A Render Blueprint is provided in `render.yaml`. The live API is [https://bookstack-api-8cen.onrender.com](https://bookstack-api-8cen.onrender.com); health is available at [`/health`](https://bookstack-api-8cen.onrender.com/health) and interactive API docs are at [`/docs`](https://bookstack-api-8cen.onrender.com/docs).
 
-The Blueprint uses Render's free web and Postgres plans. Free web services can spin down when idle, and Render's free Postgres database expires 30 days after creation. Upgrade the database before that deadline to preserve data long term.
+The Render web service uses SQLite on Render's free ephemeral filesystem, so no database upgrade is needed. Free services can spin down when idle, and stored catalogue, account, and loan data can be lost after a restart, spin-down, or redeploy. The original free Postgres resource is unused by the API and can expire without affecting it.
 
-The deployed catalogue starts empty. Create a staff account from the Render service Shell by setting `STAFF_EMAIL` and `STAFF_PASSWORD` in the shell environment and running `python -m app.bootstrap_staff`; then remove those temporary values. Student registration is available through the public API.
+The deployed catalogue starts empty. Its data may reset when the free service spins down or restarts. In the Render service Shell, run `STAFF_EMAIL=library@vit.ac.in STAFF_PASSWORD='choose-a-strong-password' python -m app.bootstrap_staff` to create the first staff account. Student registration is available through the public API.
 
 ## Tests
 
@@ -79,4 +79,4 @@ Tests cover catalogue discovery and updates, successful borrowing and return, un
 
 ## Deployment
 
-Run behind a TLS-terminating reverse proxy and set a unique `TOKEN_SECRET` and production `DATABASE_URL`. Use a persistent database volume if using SQLite. For production schema evolution, create versioned Alembic migrations before applying schema changes; current startup creates the initial schema for convenient local setup.
+For a production deployment with persistent data, set a unique `TOKEN_SECRET` and use a persistent database volume or managed PostgreSQL. For production schema evolution, create versioned Alembic migrations before applying schema changes; current startup creates the initial schema for convenient local setup.
