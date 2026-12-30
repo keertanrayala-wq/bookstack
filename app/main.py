@@ -17,6 +17,10 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, rela
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./bookstack.db")
 TOKEN_SECRET = os.getenv("TOKEN_SECRET", "dev-only-change-this-secret")
 LOAN_DAYS = int(os.getenv("LOAN_DAYS", "14"))
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {})
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 

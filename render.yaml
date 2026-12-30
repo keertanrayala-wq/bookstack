@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: bookstack-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookstack-db
+          property: connectionString
+      - key: TOKEN_SECRET
+        generateValue: true
+      - key: LOAN_DAYS
+        value: "14"
+
+databases:
+  - name: bookstack-db
+    plan: free
+    databaseName: bookstack
+    user: bookstack
+    ipAllowList: []

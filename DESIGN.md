@@ -25,7 +25,7 @@ The API returns conventional HTTP errors: `401` for missing/invalid authenticati
 - Reservations, fines, renewals, notifications, and university SSO are outside the initial scope.
 - Search is case-insensitive substring matching on title, author, and ISBN. The API offers pagination to bound responses.
 - Staff manage titles and add copies. Copy removal is omitted because removing a physical item with circulation history needs a formal deaccession workflow.
-- SQLite and `create_all` make local startup simple. Production deployments should use Alembic migrations and PostgreSQL for stronger concurrent transaction behavior.
+- SQLite and `create_all` make local startup simple. The Render Blueprint uses PostgreSQL for persistence; production deployments should use Alembic migrations and PostgreSQL for stronger concurrent transaction behavior.
 - The API uses a signed bearer token rather than a JWT dependency; tokens contain only a user ID and expiry and are authenticated with a constant-time HMAC comparison. Deployments must replace the development secret and use TLS.
 
 ## Schema lifecycle
