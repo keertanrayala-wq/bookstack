@@ -44,18 +44,34 @@ The staff bootstrap command creates or promotes the configured account. Student 
 - `GET /books`, `GET /books/{book_id}`: title/author/ISBN search, department filter, availability filter, pagination
 - `POST /books/{book_id}/borrow`, `POST /loans/{loan_id}/return`
 - `GET /me/loans?history=false`: current loans by default; set `history=true` for all loans
-- Staff: `POST /staff/books`, `POST /staff/books/{book_id}/copies`, `DELETE /staff/books/{book_id}`, `GET /staff/loans`
+- Staff: `POST /staff/books`, `PATCH /staff/books/{book_id}`, `POST /staff/books/{book_id}/copies`, `DELETE /staff/books/{book_id}`, `GET /staff/loans`
 - `GET /health`
 
 Interactive docs: `http://localhost:8000/docs`; OpenAPI JSON: `http://localhost:8000/openapi.json`.
 
+## Container run and deployment
+
+A container image and Compose setup are included for deployment on a Docker host:
+
+```bash
+export TOKEN_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+docker compose up --build -d
+```
+
+The Compose setup stores the SQLite database in a persistent named volume. For a hosted multi-instance deployment, configure `DATABASE_URL` to a managed PostgreSQL database, set a strong `TOKEN_SECRET`, and configure the host to pass its `PORT` environment variable. The image listens on that port. The first staff user can be provisioned with `docker compose run --rm -e STAFF_EMAIL=library@vit.ac.in -e STAFF_PASSWORD='change-this-password' api python -m app.bootstrap_staff`.
+
+No hosting account or deployment target is configured in this workspace, so the API has not been deployed to a live URL.
+
 ## Tests
 
 ```bash
+python -m pip install -r requirements.txt
 pytest
 ```
 
-Tests cover catalogue discovery, successful borrowing and return, unavailable copies, history, duplicate registration, authorization, and staff circulation views.
+GitHub Actions runs this same test suite on pushes and pull requests.
+
+Tests cover catalogue discovery and updates, successful borrowing and return, unavailable copies, history, duplicate registration and ISBN, authorization, and staff circulation views.
 
 ## Deployment
 

@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/bookstack.db
+      TOKEN_SECRET: ${TOKEN_SECRET:?Set TOKEN_SECRET in your environment}
+      LOAN_DAYS: ${LOAN_DAYS:-14}
+    volumes:
+      - bookstack-data:/data
+
+volumes:
+  bookstack-data:

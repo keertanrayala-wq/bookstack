@@ -119,6 +119,12 @@ class BookIn(BaseModel):
     department: str | None = Field(default=None, max_length=100)
     published_year: int | None = Field(default=None, ge=1000, le=2100)
     copies: int = Field(default=1, ge=0, le=500)
+class BookUpdateIn(BaseModel):
+    isbn: str | None = Field(default=None, min_length=1, max_length=20)
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    author: str | None = Field(default=None, min_length=1, max_length=160)
+    department: str | None = Field(default=None, max_length=100)
+    published_year: int | None = Field(default=None, ge=1000, le=2100)
 class BookOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int; isbn: str; title: str; author: str; department: str | None; published_year: int | None
@@ -187,6 +193,21 @@ def add_copies(book_id: int, db: DB, _: Staff, count: int = Query(ge=1, le=500))
     existing = db.scalar(select(func.count(Copy.id)).where(Copy.book_id == book_id)) or 0
     for n in range(count): db.add(Copy(book_id=book_id, barcode=f"{book.isbn}-{existing+n+1:03d}"))
     db.commit()
+    return book_view(db, book)
+
+@app.patch("/staff/books/{book_id}", response_model=BookOut, tags=["Staff"])
+def update_book(book_id: int, body: BookUpdateIn, db: DB, _: Staff):
+    book = db.get(Book, book_id)
+    if not book: raise HTTPException(404, "Book not found")
+    changes = body.model_dump(exclude_unset=True)
+    if not changes: raise HTTPException(422, "Provide at least one field to update")
+    for key, value in changes.items():
+        setattr(book, key, value.strip() if isinstance(value, str) and key != "department" else value)
+    try: db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "ISBN already exists")
+    db.refresh(book)
     return book_view(db, book)
 
 @app.delete("/staff/books/{book_id}", status_code=204, tags=["Staff"])

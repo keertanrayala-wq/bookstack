@@ -34,3 +34,17 @@ def test_staff_can_add_copies_and_view_loans(client):
     assert added.json()["available_copies"] == 3
     assert client.post(f"/books/{book['id']}/borrow", headers=student).status_code == 201
     assert len(client.get("/staff/loans?active=true", headers=librarian).json()) == 1
+
+
+def test_staff_can_update_catalogue_and_reject_duplicate_isbn(client):
+    librarian = staff(client)
+    first = make_book(client, librarian)
+    second = client.post("/staff/books", headers=librarian, json={"isbn":"978-2", "title":"Databases", "author":"B. Author", "copies":0}).json()
+    changed = client.patch(f"/staff/books/{first['id']}", headers=librarian, json={"title":"Algorithms, Revised", "department":"IT"})
+    assert changed.status_code == 200
+    assert changed.json()["title"] == "Algorithms, Revised"
+    assert changed.json()["department"] == "IT"
+    assert changed.json()["total_copies"] == 1
+    assert client.patch(f"/staff/books/{first['id']}", headers=librarian, json={"isbn":second["isbn"]}).status_code == 409
+    assert client.patch(f"/staff/books/{first['id']}", headers=librarian, json={}).status_code == 422
+    assert client.patch(f"/staff/books/9999", headers=librarian, json={"title":"Missing"}).status_code == 404

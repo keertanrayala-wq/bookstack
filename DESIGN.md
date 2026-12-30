@@ -15,7 +15,7 @@ Availability is computed from physical copies minus copies with active loans. Tr
 
 ## API and authorization
 
-Bearer tokens are HMAC-signed and expire after 24 hours. Passwords are stored using salted scrypt hashes. Students can browse the public catalogue and access their own loans. Only students can borrow; the borrower or a staff member can return a loan. Staff can create titles and copies, inspect all loans, and delete a title only when it has no loan history. Student registration cannot set its own role; staff accounts are provisioned through the one-time bootstrap command.
+Bearer tokens are HMAC-signed and expire after 24 hours. Passwords are stored using salted scrypt hashes. Students can browse the public catalogue and access their own loans. Only students can borrow; the borrower or a staff member can return a loan. Staff can create and update titles, add copies, inspect all loans, and delete a title only when it has no loan history. Student registration cannot set its own role; staff accounts are provisioned through the one-time bootstrap command.
 
 The API returns conventional HTTP errors: `401` for missing/invalid authentication, `403` for role/ownership violations, `404` for missing records, `409` for duplicate or invalid state transitions, and `422` for invalid request data.
 
